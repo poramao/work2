@@ -1,0 +1,1360 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>REVIVE | Premium Second-Hand Fashion</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://unpkg.com/lucide@latest/dist/umd/lucide.js"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Playfair+Display:wght@500;600;700&display=swap" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        coral: {
+                            50: '#fff7f5',
+                            100: '#ffebe5',
+                            200: '#ffd4c7',
+                            300: '#ffb39e',
+                            400: '#ff8a6b',
+                            500: '#ff6b47',
+                            600: '#f04a24',
+                            700: '#c93a18',
+                            800: '#a33218',
+                            900: '#862e1a',
+                        },
+                        navy: {
+                            50: '#f4f6f9',
+                            100: '#e8ecf2',
+                            200: '#cdd6e3',
+                            300: '#a3b4cc',
+                            400: '#728db0',
+                            500: '#516f97',
+                            600: '#3f587e',
+                            700: '#344866',
+                            800: '#2d3d55',
+                            900: '#1a2535',
+                            950: '#111827',
+                        },
+                        rose: {
+                            urgent: '#e85d75',
+                            light: '#ffeef1',
+                        }
+                    },
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                        display: ['Playfair Display', 'serif'],
+                    },
+                    borderRadius: {
+                        '2xl': '1rem',
+                        '3xl': '1.5rem',
+                        '4xl': '2rem',
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        * {
+            scrollbar-width: thin;
+            scrollbar-color: #cbd5e1 transparent;
+        }
+        .product-card {
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        .product-card:hover {
+            transform: translateY(-8px);
+        }
+        .btn-primary {
+            transition: all 0.2s ease;
+        }
+        .btn-primary:hover {
+            transform: scale(1.02);
+            box-shadow: 0 10px 40px -10px rgba(255, 107, 71, 0.5);
+        }
+        .btn-primary:active {
+            transform: scale(0.98);
+        }
+        .category-tab {
+            transition: all 0.2s ease;
+        }
+        .category-tab:hover {
+            background: linear-gradient(135deg, #fff7f5 0%, #ffebe5 100%);
+        }
+        .category-tab.active {
+            background: linear-gradient(135deg, #ff6b47 0%, #f04a24 100%);
+            color: white;
+            box-shadow: 0 4px 20px -4px rgba(255, 107, 71, 0.5);
+        }
+        .modal-overlay {
+            backdrop-filter: blur(8px);
+        }
+        .stock-pulse {
+            animation: pulse 2s cubic-bezier(0.4, 0, 0.6, 1) infinite;
+        }
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.6; }
+        }
+        .fade-in {
+            animation: fadeIn 0.3s ease-out;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .slide-up {
+            animation: slideUp 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+        @keyframes slideUp {
+            from { opacity: 0; transform: translateY(100px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .input-focus {
+            transition: all 0.2s ease;
+        }
+        .input-focus:focus {
+            box-shadow: 0 0 0 4px rgba(255, 107, 71, 0.15);
+        }
+        .shimmer {
+            background: linear-gradient(90deg, #f0f0f0 25%, #e0e0e0 50%, #f0f0f0 75%);
+            background-size: 200% 100%;
+            animation: shimmer 1.5s infinite;
+        }
+        @keyframes shimmer {
+            0% { background-position: 200% 0; }
+            100% { background-position: -200% 0; }
+        }
+    </style>
+</head>
+<body class="bg-gray-50 font-sans antialiased">
+    <!-- Header -->
+    <header class="bg-white/80 backdrop-blur-lg sticky top-0 z-40 border-b border-gray-100">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex items-center justify-between h-16 sm:h-20">
+                <!-- Logo -->
+                <div class="flex items-center gap-2">
+                    <div class="w-10 h-10 bg-gradient-to-br from-coral-500 to-coral-600 rounded-2xl flex items-center justify-center shadow-lg shadow-coral-500/30">
+                        <i data-lucide="sparkles" class="w-5 h-5 text-white"></i>
+                    </div>
+                    <div>
+                        <h1 class="font-display font-bold text-xl sm:text-2xl text-navy-900 tracking-tight">REVIVE</h1>
+                        <p class="text-[10px] sm:text-xs text-navy-500 -mt-1 tracking-wider">PRE-LOVED LUXURY</p>
+                    </div>
+                </div>
+
+                <!-- Search Bar -->
+                <div class="hidden md:flex flex-1 max-w-xl mx-8">
+                    <div class="relative w-full">
+                        <i data-lucide="search" class="absolute left-4 top-1/2 -translate-y-1/2 w-5 h-5 text-navy-400"></i>
+                        <input
+                            type="text"
+                            id="searchInput"
+                            placeholder="Search designer pieces, brands, styles..."
+                            class="w-full pl-12 pr-4 py-3 bg-gray-50 border border-gray-200 rounded-2xl text-navy-800 placeholder-navy-400 input-focus focus:outline-none focus:border-coral-400 focus:bg-white"
+                        >
+                    </div>
+                </div>
+
+                <!-- Actions -->
+                <div class="flex items-center gap-2 sm:gap-4">
+                    <button
+                        id="addProductBtn"
+                        class="btn-primary flex items-center gap-2 px-4 sm:px-6 py-2.5 sm:py-3 bg-gradient-to-r from-coral-500 to-coral-600 text-white rounded-2xl font-semibold text-sm shadow-lg shadow-coral-500/30"
+                    >
+                        <i data-lucide="plus" class="w-4 h-4 sm:w-5 sm:h-5"></i>
+                        <span class="hidden sm:inline">Add Product</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Mobile Search -->
+            <div class="md:hidden pb-4">
+                <div class="relative">
+                    <i data-lucide="search" class="absolute left-4 top-1/2 -translate-y-1/2 w-5 h-5 text-navy-400"></i>
+                    <input
+                        type="text"
+                        id="searchInputMobile"
+                        placeholder="Search pieces..."
+                        class="w-full pl-12 pr-4 py-3 bg-gray-50 border border-gray-200 rounded-2xl text-navy-800 placeholder-navy-400 input-focus focus:outline-none focus:border-coral-400 focus:bg-white text-sm"
+                    >
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- Hero Banner -->
+    <section class="bg-gradient-to-br from-navy-900 via-navy-800 to-navy-900 text-white py-12 sm:py-16 relative overflow-hidden">
+        <div class="absolute inset-0 opacity-10">
+            <div class="absolute top-10 left-10 w-72 h-72 bg-coral-500 rounded-full blur-3xl"></div>
+            <div class="absolute bottom-10 right-10 w-96 h-96 bg-coral-400 rounded-full blur-3xl"></div>
+        </div>
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative">
+            <div class="text-center">
+                <span class="inline-flex items-center gap-2 px-4 py-1.5 bg-coral-500/20 rounded-full text-coral-300 text-sm font-medium mb-4">
+                    <i data-lucide="leaf" class="w-4 h-4"></i>
+                    Sustainable Fashion
+                </span>
+                <h2 class="font-display text-3xl sm:text-5xl font-bold mb-4">Curated Pre-Loved Finds</h2>
+                <p class="text-navy-300 text-base sm:text-lg max-w-2xl mx-auto">Discover authenticated designer pieces at incredible prices. Give fashion a second life.</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- Category Tabs -->
+    <section class="bg-white border-b border-gray-100 sticky top-16 sm:top-20 z-30">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex items-center gap-2 py-4 overflow-x-auto no-scrollbar" id="categoryTabs">
+                <button class="category-tab active flex items-center gap-2 px-4 sm:px-6 py-2.5 rounded-xl font-medium text-sm whitespace-nowrap" data-category="all">
+                    <i data-lucide="grid-3x3" class="w-4 h-4"></i>
+                    All Items
+                </button>
+                <button class="category-tab flex items-center gap-2 px-4 sm:px-6 py-2.5 rounded-xl font-medium text-sm text-navy-600 whitespace-nowrap" data-category="dresses">
+                    <i data-lucide="shirt" class="w-4 h-4"></i>
+                    Dresses
+                </button>
+                <button class="category-tab flex items-center gap-2 px-4 sm:px-6 py-2.5 rounded-xl font-medium text-sm text-navy-600 whitespace-nowrap" data-category="tops">
+                    <i data-lucide="square" class="w-4 h-4"></i>
+                    Tops
+                </button>
+                <button class="category-tab flex items-center gap-2 px-4 sm:px-6 py-2.5 rounded-xl font-medium text-sm text-navy-600 whitespace-nowrap" data-category="bottoms">
+                    <i data-lucide="align-justify" class="w-4 h-4"></i>
+                    Bottoms
+                </button>
+                <button class="category-tab flex items-center gap-2 px-4 sm:px-6 py-2.5 rounded-xl font-medium text-sm text-navy-600 whitespace-nowrap" data-category="bags">
+                    <i data-lucide="shopping-bag" class="w-4 h-4"></i>
+                    Bags
+                </button>
+                <button class="category-tab flex items-center gap-2 px-4 sm:px-6 py-2.5 rounded-xl font-medium text-sm text-navy-600 whitespace-nowrap" data-category="shoes">
+                    <i data-lucide="footprints" class="w-4 h-4"></i>
+                    Shoes
+                </button>
+                <button class="category-tab flex items-center gap-2 px-4 sm:px-6 py-2.5 rounded-xl font-medium text-sm text-navy-600 whitespace-nowrap" data-category="accessories">
+                    <i data-lucide="watch" class="w-4 h-4"></i>
+                    Accessories
+                </button>
+            </div>
+        </div>
+    </section>
+
+    <!-- Stats Bar -->
+    <section class="bg-coral-50 border-b border-coral-100">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3">
+            <div class="flex items-center justify-center gap-6 sm:gap-12 text-sm">
+                <div class="flex items-center gap-2 text-navy-700">
+                    <i data-lucide="package" class="w-4 h-4 text-coral-500"></i>
+                    <span><strong id="totalProducts">0</strong> Items</span>
+                </div>
+                <div class="flex items-center gap-2 text-navy-700">
+                    <i data-lucide="flame" class="w-4 h-4 text-rose-urgent"></i>
+                    <span class="stock-pulse"><strong id="lowStockCount">0</strong> Low Stock</span>
+                </div>
+                <div class="flex items-center gap-2 text-navy-700">
+                    <i data-lucide="badge-percent" class="w-4 h-4 text-green-500"></i>
+                    <span>Up to <strong>70%</strong> Off</span>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Main Content -->
+    <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 sm:py-12">
+        <!-- Products Grid -->
+        <div id="productsGrid" class="grid grid-cols-2 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4 sm:gap-6">
+            <!-- Products will be rendered here -->
+        </div>
+
+        <!-- Empty State -->
+        <div id="emptyState" class="hidden text-center py-16">
+            <div class="w-24 h-24 bg-gray-100 rounded-full flex items-center justify-center mx-auto mb-6">
+                <i data-lucide="package-open" class="w-12 h-12 text-gray-400"></i>
+            </div>
+            <h3 class="text-xl font-semibold text-navy-800 mb-2">No products found</h3>
+            <p class="text-navy-500 mb-6">Start by adding your first fashion piece!</p>
+            <button
+                onclick="openModal()"
+                class="btn-primary inline-flex items-center gap-2 px-6 py-3 bg-gradient-to-r from-coral-500 to-coral-600 text-white rounded-2xl font-semibold shadow-lg shadow-coral-500/30"
+            >
+                <i data-lucide="plus" class="w-5 h-5"></i>
+                Add First Product
+            </button>
+        </div>
+    </main>
+
+    <!-- Product Modal -->
+    <div id="productModal" class="fixed inset-0 z-50 hidden">
+        <div class="modal-overlay absolute inset-0 bg-navy-950/60" onclick="closeModal()"></div>
+        <div class="absolute inset-4 sm:inset-auto sm:top-1/2 sm:left-1/2 sm:-translate-x-1/2 sm:-translate-y-1/2 sm:w-full sm:max-w-lg">
+            <div class="bg-white rounded-3xl shadow-2xl overflow-hidden slide-up h-full sm:h-auto max-h-full overflow-y-auto">
+                <!-- Modal Header -->
+                <div class="bg-gradient-to-r from-navy-900 to-navy-800 px-6 py-5 flex items-center justify-between">
+                    <div>
+                        <h3 id="modalTitle" class="text-xl font-display font-semibold text-white">Add New Product</h3>
+                        <p class="text-navy-300 text-sm">Fill in the details below</p>
+                    </div>
+                    <button onclick="closeModal()" class="w-10 h-10 bg-white/10 hover:bg-white/20 rounded-xl flex items-center justify-center transition-colors">
+                        <i data-lucide="x" class="w-5 h-5 text-white"></i>
+                    </button>
+                </div>
+
+                <!-- Modal Body -->
+                <form id="productForm" class="p-6 space-y-5">
+                    <input type="hidden" id="productId">
+
+                    <!-- Product Name -->
+                    <div>
+                        <label class="block text-sm font-medium text-navy-700 mb-2">Product Name *</label>
+                        <input
+                            type="text"
+                            id="productName"
+                            required
+                            placeholder="e.g., Vintage Gucci Silk Blouse"
+                            class="w-full px-4 py-3 bg-gray-50 border border-gray-200 rounded-2xl text-navy-800 placeholder-navy-400 input-focus focus:outline-none focus:border-coral-400 focus:bg-white"
+                        >
+                    </div>
+
+                    <!-- Category -->
+                    <div>
+                        <label class="block text-sm font-medium text-navy-700 mb-2">Category *</label>
+                        <select
+                            id="productCategory"
+                            required
+                            class="w-full px-4 py-3 bg-gray-50 border border-gray-200 rounded-2xl text-navy-800 input-focus focus:outline-none focus:border-coral-400 focus:bg-white appearance-none cursor-pointer"
+                        >
+                            <option value="">Select category</option>
+                            <option value="dresses">Dresses</option>
+                            <option value="tops">Tops</option>
+                            <option value="bottoms">Bottoms</option>
+                            <option value="bags">Bags</option>
+                            <option value="shoes">Shoes</option>
+                            <option value="accessories">Accessories</option>
+                        </select>
+                    </div>
+
+                    <!-- Price Row -->
+                    <div class="grid grid-cols-2 gap-4">
+                        <div>
+                            <label class="block text-sm font-medium text-navy-700 mb-2">Original Price *</label>
+                            <div class="relative">
+                                <span class="absolute left-4 top-1/2 -translate-y-1/2 text-navy-500">$</span>
+                                <input
+                                    type="number"
+                                    id="originalPrice"
+                                    required
+                                    min="0"
+                                    step="0.01"
+                                    placeholder="299.00"
+                                    class="w-full pl-8 pr-4 py-3 bg-gray-50 border border-gray-200 rounded-2xl text-navy-800 placeholder-navy-400 input-focus focus:outline-none focus:border-coral-400 focus:bg-white"
+                                >
+                            </div>
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium text-navy-700 mb-2">Sale Price *</label>
+                            <div class="relative">
+                                <span class="absolute left-4 top-1/2 -translate-y-1/2 text-navy-500">$</span>
+                                <input
+                                    type="number"
+                                    id="salePrice"
+                                    required
+                                    min="0"
+                                    step="0.01"
+                                    placeholder="149.00"
+                                    class="w-full pl-8 pr-4 py-3 bg-gray-50 border border-gray-200 rounded-2xl text-navy-800 placeholder-navy-400 input-focus focus:outline-none focus:border-coral-400 focus:bg-white"
+                                >
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Stock -->
+                    <div>
+                        <label class="block text-sm font-medium text-navy-700 mb-2">Stock Quantity *</label>
+                        <input
+                            type="number"
+                            id="stockQuantity"
+                            required
+                            min="0"
+                            placeholder="10"
+                            class="w-full px-4 py-3 bg-gray-50 border border-gray-200 rounded-2xl text-navy-800 placeholder-navy-400 input-focus focus:outline-none focus:border-coral-400 focus:bg-white"
+                        >
+                    </div>
+
+                    <!-- Image URL -->
+                    <div>
+                        <label class="block text-sm font-medium text-navy-700 mb-2">Image URL</label>
+                        <input
+                            type="url"
+                            id="imageUrl"
+                            placeholder="https://example.com/image.jpg"
+                            class="w-full px-4 py-3 bg-gray-50 border border-gray-200 rounded-2xl text-navy-800 placeholder-navy-400 input-focus focus:outline-none focus:border-coral-400 focus:bg-white"
+                        >
+                        <p class="text-xs text-navy-400 mt-1">Leave empty for placeholder image</p>
+                    </div>
+
+                    <!-- Submit Button -->
+                    <div class="pt-2">
+                        <button
+                            type="submit"
+                            class="btn-primary w-full py-4 bg-gradient-to-r from-coral-500 to-coral-600 text-white rounded-2xl font-semibold text-lg shadow-lg shadow-coral-500/30 flex items-center justify-center gap-2"
+                        >
+                            <i data-lucide="check" class="w-5 h-5"></i>
+                            <span id="submitBtnText">Add Product</span>
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- Delete Confirmation Modal -->
+    <div id="deleteModal" class="fixed inset-0 z-50 hidden">
+        <div class="modal-overlay absolute inset-0 bg-navy-950/60" onclick="closeDeleteModal()"></div>
+        <div class="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-full max-w-sm mx-4">
+            <div class="bg-white rounded-3xl shadow-2xl overflow-hidden slide-up">
+                <div class="p-6 text-center">
+                    <div class="w-16 h-16 bg-rose-light rounded-full flex items-center justify-center mx-auto mb-4">
+                        <i data-lucide="trash-2" class="w-8 h-8 text-rose-urgent"></i>
+                    </div>
+                    <h3 class="text-xl font-semibold text-navy-900 mb-2">Delete Product?</h3>
+                    <p class="text-navy-500 mb-6">This action cannot be undone. The product will be permanently removed.</p>
+                    <div class="flex gap-3">
+                        <button
+                            onclick="closeDeleteModal()"
+                            class="flex-1 py-3 bg-gray-100 hover:bg-gray-200 text-navy-700 rounded-2xl font-semibold transition-colors"
+                        >
+                            Cancel
+                        </button>
+                        <button
+                            id="confirmDeleteBtn"
+                            class="flex-1 py-3 bg-gradient-to-r from-rose-urgent to-red-500 hover:from-red-500 hover:to-red-600 text-white rounded-2xl font-semibold transition-all shadow-lg"
+                        >
+                            Delete
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Toast Notification -->
+    <div id="toast" class="fixed bottom-6 left-1/2 -translate-x-1/2 z-50 hidden">
+        <div class="flex items-center gap-3 px-6 py-4 bg-navy-900 text-white rounded-2xl shadow-2xl">
+            <i data-lucide="check-circle" class="w-5 h-5 text-green-400" id="toastIcon"></i>
+            <span id="toastMessage">Product added successfully!</span>
+        </div>
+    </div>
+
+    <script>
+        // Initialize Lucide Icons
+        lucide.createIcons();
+
+        // Sample Products Data
+        const sampleProducts = [
+            {
+                id: '1',
+                name: 'Vintage Chanel Tweed Jacket',
+                category: 'tops',
+                originalPrice: 2800,
+                salePrice: 1450,
+                stock: 1,
+                image: 'https://images.unsplash.com/photo-1591047139829-d91aecb6caea?w=400&h=500&fit=crop'
+            },
+            {
+                id: '2',
+                name: 'Hermès Birkin Style Leather Bag',
+                category: 'bags',
+                originalPrice: 4500,
+                salePrice: 2200,
+                stock: 2,
+                image: 'https://images.unsplash.com/photo-1584917865442-de89df76afd3?w=400&h=500&fit=crop'
+            },
+            {
+                id: '3',
+                name: 'Silk Wrap Midi Dress',
+                category: 'dresses',
+                originalPrice: 680,
+                salePrice: 289,
+                stock: 5,
+                image: 'https://images.unsplash.com/photo-1595777457583-95e059d581b8?w=400&h=500&fit=crop'
+            },
+            {
+                id: '4',
+                name: 'Designer Denim Wide-Leg Jeans',
+                category: 'bottoms',
+                originalPrice: 450,
+                salePrice: 185,
+                stock: 8,
+                image: 'https://images.unsplash.com/photo-1541099649105-f69ad21f3246?w=400&h=500&fit=crop'
+            },
+            {
+                id: '5',
+                name: 'Valentino Rockstud Heels',
+                category: 'shoes',
+                originalPrice: 1100,
+                salePrice: 520,
+                stock: 3,
+                image: 'https://images.unsplash.com/photo-1543163521-1bf539c55dd2?w=400&h=500&fit=crop'
+            },
+            {
+                id: '6',
+                name: 'Cartier Love Bracelet Dupe',
+                category: 'accessories',
+                originalPrice: 320,
+                salePrice: 89,
+                stock: 15,
+                image: 'https://images.unsplash.com/photo-1611591437281-460bfbe1220a?w=400&h=500&fit=crop'
+            },
+            {
+                id: '7',
+                name: 'Cashmere Oversized Sweater',
+                category: 'tops',
+                originalPrice: 580,
+                salePrice: 195,
+                stock: 4,
+                image: 'https://images.unsplash.com/photo-1576566588028-4147f3842f27?w=400&h=500&fit=crop'
+            },
+            {
+                id: '8',
+                name: 'Prada Re-Edition Mini Bag',
+                category: 'bags',
+                originalPrice: 1200,
+                salePrice: 680,
+                stock: 2,
+                image: 'https://images.unsplash.com/photo-1566150905458-1bf1fc113f0d?w=400&h=500&fit=crop'
+            }
+        ];
+
+        // State Management
+        let products = [];
+        let currentCategory = 'all';
+        let searchQuery = '';
+        let deleteProductId = null;
+
+        // DOM Elements
+        const productsGrid = document.getElementById('productsGrid');
+        const emptyState = document.getElementById('emptyState');
+        const productModal = document.getElementById('productModal');
+        const deleteModal = document.getElementById('deleteModal');
+        const productForm = document.getElementById('productForm');
+        const searchInput = document.getElementById('searchInput');
+        const searchInputMobile = document.getElementById('searchInputMobile');
+        const categoryTabs = document.getElementById('categoryTabs');
+        const toast = document.getElementById('toast');
+
+        // Initialize
+        function init() {
+            loadProducts();
+            renderProducts();
+            setupEventListeners();
+            updateStats();
+        }
+
+        // Load products from LocalStorage
+        function loadProducts() {
+            const stored = localStorage.getItem('revive_products');
+            if (stored) {
+                products = JSON.parse(stored);
+            } else {
+                products = [...sampleProducts];
+                saveProducts();
+            }
+        }
+
+        // Save products to LocalStorage
+        function saveProducts() {
+            localStorage.setItem('revive_products', JSON.stringify(products));
+        }
+
+        // Setup Event Listeners
+        function setupEventListeners() {
+            // Add Product Button
+            document.getElementById('addProductBtn').addEventListener('click', () => openModal());
+
+            // Form Submit
+            productForm.addEventListener('submit', handleFormSubmit);
+
+            // Search
+            searchInput.addEventListener('input', (e) => {
+                searchQuery = e.target.value.toLowerCase();
+                searchInputMobile.value = e.target.value;
+                renderProducts();
+            });
+            searchInputMobile.addEventListener('input', (e) => {
+                searchQuery = e.target.value.toLowerCase();
+                searchInput.value = e.target.value;
+                renderProducts();
+            });
+
+            // Category Tabs
+            categoryTabs.addEventListener('click', (e) => {
+                const tab = e.target.closest('.category-tab');
+                if (tab) {
+                    document.querySelectorAll('.category-tab').forEach(t => t.classList.remove('active'));
+                    tab.classList.add('active');
+                    currentCategory = tab.dataset.category;
+                    renderProducts();
+                    lucide.createIcons();
+                }
+            });
+
+            // Delete Confirmation
+            document.getElementById('confirmDeleteBtn').addEventListener('click', confirmDelete);
+        }
+
+        // Render Products
+        function renderProducts() {
+            let filtered = [...products];
+
+            // Filter by category
+            if (currentCategory !== 'all') {
+                filtered = filtered.filter(p => p.category === currentCategory);
+            }
+
+            // Filter by search
+            if (searchQuery) {
+                filtered = filtered.filter(p =>
+                    p.name.toLowerCase().includes(searchQuery) ||
+                    p.category.toLowerCase().includes(searchQuery)
+                );
+            }
+
+            if (filtered.length === 0) {
+                productsGrid.innerHTML = '';
+                emptyState.classList.remove('hidden');
+            } else {
+                emptyState.classList.add('hidden');
+                productsGrid.innerHTML = filtered.map(product => createProductCard(product)).join('');
+            }
+
+            updateStats();
+            lucide.createIcons();
+        }
+
+        // Create Product Card HTML
+        function createProductCard(product) {
+            const discount = Math.round((1 - product.salePrice / product.originalPrice) * 100);
+            const isLowStock = product.stock <= 3;
+            const isOutOfStock = product.stock === 0;
+
+            const placeholderImage = `https://images.unsplash.com/photo-1558618666-fcd25c85cd64?w=400&h=500&fit=crop`;
+            const imageUrl = product.image || placeholderImage;
+
+            return `
+                <div class="product-card bg-white rounded-3xl overflow-hidden shadow-sm hover:shadow-xl border border-gray-100 fade-in group">
+                    <!-- Image Container -->
+                    <div class="relative aspect-[4/5] overflow-hidden bg-gray-100">
+                        <img
+                            src="${imageUrl}"
+                            alt="${product.name}"
+                            class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
+                            onerror="this.src='${placeholderImage}'"
+                        >
+
+                        <!-- Discount Badge -->
+                        <div class="absolute top-3 left-3">
+                            <span class="px-3 py-1.5 bg-gradient-to-r from-coral-500 to-coral-600 text-white text-xs font-bold rounded-full shadow-lg">
+                                -${discount}%
+                            </span>
+                        </div>
+
+                        <!-- Stock Badge -->
+                        ${isOutOfStock ? `
+                            <div class="absolute top-3 right-3">
+                                <span class="px-3 py-1.5 bg-gray-900 text-white text-xs font-bold rounded-full">
+                                    SOLD OUT
+                                </span>
+                            </div>
+                        ` : isLowStock ? `
+                            <div class="absolute top-3 right-3">
+                                <span class="px-3 py-1.5 bg-gradient-to-r from-rose-urgent to-red-500 text-white text-xs font-bold rounded-full stock-pulse flex items-center gap-1">
+                                    <svg class="w-3 h-3" fill="currentColor" viewBox="0 0 20 20"><path d="M12.395 2.553a1 1 0 00-1.45-.385c-.345.23-.614.558-.822.88-.214.33-.403.713-.57 1.116-.334.804-.614 1.768-.84 2.734a31.365 31.365 0 00-.613 3.58 2.64 2.64 0 01-.945-1.067c-.328-.68-.398-1.534-.398-2.654A1 1 0 005.05 6.05 6.981 6.981 0 003 11a7 7 0 1011.95-4.95c-.592-.591-.98-.985-1.348-1.467-.363-.476-.724-1.063-1.207-2.03zM12.12 15.12A3 3 0 017 13s.879.5 2.5.5c0-1 .5-4 1.25-4.5.5 1 .786 1.293 1.371 1.879A2.99 2.99 0 0113 13a2.99 2.99 0 01-.879 2.121z"/></svg>
+                                    Only ${product.stock} left
+                                </span>
+                            </div>
+                        ` : ''}
+
+                        <!-- Quick Actions -->
+                        <div class="absolute bottom-3 right-3 flex gap-2 opacity-0 group-hover:opacity-100 transition-opacity">
+                            <button
+                                onclick="editProduct('${product.id}')"
+                                class="w-10 h-10 bg-white/90 backdrop-blur hover:bg-white rounded-xl flex items-center justify-center shadow-lg transition-all hover:scale-110"
+                            >
+                                <i data-lucide="pencil" class="w-4 h-4 text-navy-700"></i>
+                            </button>
+                            <button
+                                onclick="openDeleteModal('${product.id}')"
+                                class="w-10 h-10 bg-white/90 backdrop-blur hover:bg-rose-light rounded-xl flex items-center justify-center shadow-lg transition-all hover:scale-110"
+                            >
+                                <i data-lucide="trash-2" class="w-4 h-4 text-rose-urgent"></i>
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Content -->
+                    <div class="p-4">
+                        <!-- Category Tag -->
+                        <span class="inline-block px-2.5 py-1 bg-gray-100 text-navy-600 text-xs font-medium rounded-lg capitalize mb-2">
+                            ${product.category}
+                        </span>
+
+                        <!-- Product Name -->
+                        <h3 class="font-semibold text-navy-900 text-sm sm:text-base line-clamp-2 mb-3 leading-tight">
+                            ${product.name}
+                        </h3>
+
+                        <!-- Price -->
+                        <div class="flex items-baseline gap-2 mb-3">
+                            <span class="text-xl sm:text-2xl font-bold text-coral-600">$${product.salePrice.toLocaleString()}</span>
+                            <span class="text-sm text-navy-400 line-through">$${product.originalPrice.toLocaleString()}</span>
+                        </div>
+
+                        <!-- Stock Info -->
+                        <div class="flex items-center justify-between">
+                            <div class="flex items-center gap-1.5 text-sm ${isLowStock ? 'text-rose-urgent' : 'text-navy-500'}">
+                                <i data-lucide="package" class="w-4 h-4"></i>
+                                <span>${product.stock} in stock</span>
+                            </div>
+                            <button
+                                onclick="editProduct('${product.id}')"
+                                class="text-coral-500 hover:text-coral-600 text-sm font-medium flex items-center gap-1 transition-colors"
+                            >
+                                Edit
+                                <i data-lucide="arrow-right" class="w-4 h-4"></i>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            `;
+        }
+
+        // Update Stats
+        function updateStats() {
+            document.getElementById('totalProducts').textContent = products.length;
+            document.getElementById('lowStockCount').textContent = products.filter(p => p.stock <= 3).length;
+        }
+
+        // Modal Functions
+        function openModal(productId = null) {
+            productModal.classList.remove('hidden');
+            document.body.style.overflow = 'hidden';
+
+            if (productId) {
+                const product = products.find(p => p.id === productId);
+                if (product) {
+                    document.getElementById('modalTitle').textContent = 'Edit Product';
+                    document.getElementById('submitBtnText').textContent = 'Save Changes';
+                    document.getElementById('productId').value = product.id;
+                    document.getElementById('productName').value = product.name;
+                    document.getElementById('productCategory').value = product.category;
+                    document.getElementById('originalPrice').value = product.originalPrice;
+                    document.getElementById('salePrice').value = product.salePrice;
+                    document.getElementById('stockQuantity').value = product.stock;
+                    document.getElementById('imageUrl').value = product.image || '';
+                }
+            } else {
+                document.getElementById('modalTitle').textContent = 'Add New Product';
+                document.getElementById('submitBtnText').textContent = 'Add Product';
+                productForm.reset();
+                document.getElementById('productId').value = '';
+            }
+
+            lucide.createIcons();
+        }
+
+        function closeModal() {
+            productModal.classList.add('hidden');
+            document.body.style.overflow = '';
+            productForm.reset();
+        }
+
+        function editProduct(id) {
+            openModal(id);
+        }
+
+        // Delete Modal Functions
+        function openDeleteModal(id) {
+            deleteProductId = id;
+            deleteModal.classList.remove('hidden');
+            document.body.style.overflow = 'hidden';
+            lucide.createIcons();
+        }
+
+        function closeDeleteModal() {
+            deleteModal.classList.add('hidden');
+            document.body.style.overflow = '';
+            deleteProductId = null;
+        }
+
+        function confirmDelete() {
+            if (deleteProductId) {
+                products = products.filter(p => p.id !== deleteProductId);
+                saveProducts();
+                renderProducts();
+                closeDeleteModal();
+                showToast('Product deleted successfully', 'trash-2', 'text-rose-urgent');
+            }
+        }
+
+        // Form Submit Handler
+        function handleFormSubmit(e) {
+            e.preventDefault();
+
+            const productId = document.getElementById('productId').value;
+            const productData = {
+                id: productId || Date.now().toString(),
+                name: document.getElementById('productName').value,
+                category: document.getElementById('productCategory').value,
+                originalPrice: parseFloat(document.getElementById('originalPrice').value),
+                salePrice: parseFloat(document.getElementById('salePrice').value),
+                stock: parseInt(document.getElementById('stockQuantity').value),
+                image: document.getElementById('imageUrl').value || ''
+            };
+
+            if (productId) {
+                // Update existing product
+                const index = products.findIndex(p => p.id === productId);
+                if (index !== -1) {
+                    products[index] = productData;
+                }
+                showToast('Product updated successfully', 'check-circle', 'text-green-400');
+            } else {
+                // Add new product
+                products.unshift(productData);
+                showToast('Product added successfully', 'check-circle', 'text-green-400');
+            }
+
+            saveProducts();
+            renderProducts();
+            closeModal();
+        }
+
+        // Toast Notification
+        function showToast(message, icon = 'check-circle', colorClass = 'text-green-400') {
+            const toastEl = document.getElementById('toast');
+            const toastIcon = document.getElementById('toastIcon');
+            const toastMessage = document.getElementById('toastMessage');
+
+            toastMessage.textContent = message;
+            toastIcon.setAttribute('data-lucide', icon);
+            toastIcon.className = `w-5 h-5 ${colorClass}`;
+
+            lucide.createIcons();
+
+            toastEl.classList.remove('hidden');
+            toastEl.classList.add('fade-in');
+
+            setTimeout(() => {
+                toastEl.classList.add('hidden');
+            }, 3000);
+        }
+
+        // Initialize App
+        init();
+    </script>
+
+    <!-- Footer -->
+    <footer class="bg-navy-900 text-white py-8 mt-12">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex flex-col sm:flex-row items-center justify-between gap-4">
+                <div class="flex items-center gap-2">
+                    <div class="w-8 h-8 bg-gradient-to-br from-coral-500 to-coral-600 rounded-xl flex items-center justify-center">
+                        <i data-lucide="sparkles" class="w-4 h-4 text-white"></i>
+                    </div>
+                    <span class="font-display font-semibold">REVIVE</span>
+                </div>
+                <div class="flex items-center gap-6 text-sm text-navy-400">
+                    <span class="flex items-center gap-2">
+                        <i data-lucide="shield-check" class="w-4 h-4"></i>
+                        Authenticated Items
+                    </span>
+                    <span class="flex items-center gap-2">
+                        <i data-lucide="leaf" class="w-4 h-4"></i>
+                        Eco-Friendly
+                    </span>
+                </div>
+            </div>
+        </div>
+    </footer>
+
+    <script>
+        // Re-initialize icons after footer loads
+        lucide.createIcons();
+    </script>
+
+<script>
+/**
+ * Iframe 元素高亮注入脚本
+ * 需要在目标网站中引入此脚本来支持跨域 iframe 高亮功能
+ *
+ * 使用方法：
+ * 1. 将此脚本添加到目标网站的 HTML 中
+ * 2. 或通过浏览器扩展、用户脚本等方式注入
+ */
+
+(function () {
+  "use strict";
+
+  // 检查是否在 iframe 中
+  if (window.self === window.top) {
+    return; // 不在 iframe 中，不执行
+  }
+
+  // 检查是否已经初始化过
+  if (window.__iframeHighlightInitialized) {
+    return;
+  }
+  window.__iframeHighlightInitialized = true;
+  console.log("Iframe 高亮脚本已加载");
+
+  // 创建高亮覆盖层
+  var overlay = document.createElement("div");
+  overlay.id = "iframe-highlight-overlay";
+  overlay.style.cssText = "\n    position: fixed;\n    top: 0;\n    left: 0;\n    width: 100vw;\n    height: 100vh;\n    pointer-events: none;\n    z-index: 999999;\n    overflow: hidden;\n  ";
+
+  // 创建悬停高亮框（虚线边框）
+  var highlightBox = document.createElement("div");
+  highlightBox.id = "iframe-highlight-box";
+  highlightBox.style.cssText = "\n    position: absolute;\n    border: 2px dashed #007AFF;\n    background: rgba(0, 122, 255, 0.08);\n    pointer-events: none;\n    display: none;\n    transition: all 0.1s ease;\n    box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.8);\n    border-radius: 2px;\n  ";
+
+  // 创建选中节点的常驻高亮框（实线边框）
+  var selectedBox = document.createElement("div");
+  selectedBox.id = "iframe-selected-box";
+  selectedBox.style.cssText = "\n    position: absolute;\n    border: 2px solid #007AFF;\n    pointer-events: none;\n    display: none;\n    box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.9), 0 0 8px rgba(255, 107, 53, 0.4);\n    border-radius: 2px;\n    z-index: 1000000;\n  ";
+
+  // 创建悬停标签显示
+  var tagLabel = document.createElement("div");
+  tagLabel.id = "iframe-tag-label";
+  tagLabel.style.cssText = "\n    position: absolute;\n    background: #007AFF;\n    color: white;\n    padding: 2px 6px;\n    font-size: 11px;\n    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;\n    border-radius: 2px;\n    pointer-events: none;\n    display: none;\n    white-space: nowrap;\n    z-index: 1000001;\n    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.3);\n    font-weight: 500;\n  ";
+
+  // 创建选中节点标签
+  var selectedLabel = document.createElement("div");
+  selectedLabel.id = "iframe-selected-label";
+  selectedLabel.style.cssText = "\n    position: absolute;\n    background: #007AFF;\n    color: white;\n    padding: 3px 8px;\n    font-size: 11px;\n    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;\n    border-radius: 3px;\n    pointer-events: none;\n    display: none;\n    white-space: nowrap;\n    z-index: 1000002;\n    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.4);\n    font-weight: 600;\n  ";
+  overlay.appendChild(highlightBox);
+  overlay.appendChild(selectedBox);
+  overlay.appendChild(tagLabel);
+  overlay.appendChild(selectedLabel);
+  document.body.appendChild(overlay);
+
+  // 存储当前选中的元素
+  var selectedElement = null;
+  var highlightEnabled = false;
+
+  // 更新选中元素的高亮显示
+  function updateSelectedHighlight(element) {
+    console.log("updateSelectedHighlight called with:", element);
+    if (!element) {
+      selectedBox.style.display = "none";
+      selectedLabel.style.display = "none";
+      selectedElement = null;
+      console.log("Cleared selected highlight");
+      return;
+    }
+    selectedElement = element;
+    var rect = element.getBoundingClientRect();
+    console.log("Selected element rect:", rect);
+
+    // 更新选中高亮框位置
+    selectedBox.style.display = "block";
+    selectedBox.style.left = "".concat(rect.left - 2, "px");
+    selectedBox.style.top = "".concat(rect.top - 2, "px");
+    selectedBox.style.width = "".concat(rect.width + 4, "px");
+    selectedBox.style.height = "".concat(rect.height + 4, "px");
+
+    // 更新选中标签位置和内容
+    selectedLabel.style.display = "block";
+    selectedLabel.textContent = "\u2713 <".concat(element.tagName.toLowerCase(), ">");
+
+    // 计算标签位置，确保不超出视窗
+    var labelTop = rect.top - 28;
+    var labelLeft = rect.left;
+
+    // 如果标签会超出顶部，显示在元素下方
+    if (labelTop < 5) {
+      labelTop = rect.bottom + 5;
+    }
+
+    // 如果标签会超出右侧，向左调整
+    var labelWidth = selectedLabel.offsetWidth || 100; // 预估宽度
+    if (labelLeft + labelWidth > window.innerWidth - 10) {
+      labelLeft = window.innerWidth - labelWidth - 10;
+    }
+    selectedLabel.style.left = "".concat(Math.max(5, labelLeft), "px");
+    selectedLabel.style.top = "".concat(labelTop, "px");
+    console.log("Selected highlight positioned at:", {
+      left: selectedBox.style.left,
+      top: selectedBox.style.top,
+      width: selectedBox.style.width,
+      height: selectedBox.style.height
+    });
+  }
+  function getElementSelector(element) {
+    if (!(element instanceof Element)) throw new Error('Argument must be a DOM element');
+    var segments = [];
+    var current = element;
+    while (current !== document.documentElement) {
+      var selector = '';
+      // 优先检查唯一ID
+      if (current.id && document.querySelectorAll("#".concat(current.id)).length === 1) {
+        segments.unshift("#".concat(current.id));
+        break; // ID唯一，无需继续向上
+      }
+
+      // 生成类名选择器（取第一个有效类名）
+      var classes = Array.from(current.classList).filter(function (c) {
+        return !c.startsWith('js-');
+      });
+      var className = classes.length > 0 ? ".".concat(classes[0]) : '';
+
+      // 生成位置索引（nth-child）
+      var tag = current.tagName.toLowerCase();
+      if (!className) {
+        var siblings = Array.from(current.parentNode.children);
+        var index = siblings.findIndex(function (el) {
+          return el === current;
+        }) + 1;
+        selector = "".concat(tag, ":nth-child(").concat(index, ")");
+      } else {
+        selector = className;
+      }
+      segments.unshift(selector);
+      current = current.parentElement;
+    }
+
+    // 处理根元素
+    if (current === document.documentElement) {
+      segments.unshift('html');
+    }
+    return segments.join(' > ');
+  }
+
+  // 获取元素文本内容
+  function getElementText(element) {
+    var _element$textContent;
+    if (element.tagName === "INPUT") {
+      return element.value || element.placeholder || "";
+    }
+    if (element.tagName === "TEXTAREA") {
+      return element.value || element.placeholder || "";
+    }
+    var text = ((_element$textContent = element.textContent) === null || _element$textContent === void 0 ? void 0 : _element$textContent.trim()) || "";
+    return text.length > 50 ? text.substring(0, 50) + "..." : text;
+  }
+
+  // 获取元素属性信息
+  function getElementAttributes(element) {
+    var attrs = {};
+    for (var i = 0; i < element.attributes.length; i++) {
+      var attr = element.attributes[i];
+      attrs[attr.name] = attr.value;
+    }
+    return attrs;
+  }
+
+  // 鼠标悬停事件处理
+  function handleMouseOver(e) {
+    if (!highlightEnabled) return;
+    var target = e.target;
+    if (!target || target === overlay || target === highlightBox || target === tagLabel || target === selectedBox || target === selectedLabel) {
+      return;
+    }
+
+    // 避免高亮 html 和 body 元素
+    if (target === document.documentElement || target === document.body) {
+      return;
+    }
+
+    // 如果是已选中的元素，不显示悬停高亮
+    if (target === selectedElement) {
+      highlightBox.style.display = "none";
+      tagLabel.style.display = "none";
+      return;
+    }
+    var rect = target.getBoundingClientRect();
+    var selector = getElementSelector(target);
+    var text = getElementText(target);
+    var attributes = getElementAttributes(target);
+
+    // 更新悬停高亮框位置
+    highlightBox.style.display = "block";
+    highlightBox.style.left = "".concat(rect.left - 2, "px");
+    highlightBox.style.top = "".concat(rect.top - 2, "px");
+    highlightBox.style.width = "".concat(rect.width + 4, "px");
+    highlightBox.style.height = "".concat(rect.height + 4, "px");
+
+    // 更新标签位置和内容
+    tagLabel.style.display = "block";
+    tagLabel.textContent = "<".concat(target.tagName.toLowerCase(), ">");
+
+    // 计算标签位置，确保不超出视窗
+    var labelTop = rect.top - 22;
+    var labelLeft = rect.left;
+
+    // 如果标签会超出顶部，显示在元素下方
+    if (labelTop < 0) {
+      labelTop = rect.bottom + 5;
+    }
+
+    // 如果标签会超出右侧，向左调整
+    if (labelLeft + tagLabel.offsetWidth > window.innerWidth) {
+      labelLeft = window.innerWidth - tagLabel.offsetWidth - 5;
+    }
+    tagLabel.style.left = "".concat(Math.max(0, labelLeft), "px");
+    tagLabel.style.top = "".concat(labelTop, "px");
+
+    // 发送消息到父窗口
+    var elementInfo = {
+      tagName: target.tagName.toLowerCase(),
+      rect: {
+        left: rect.left,
+        top: rect.top,
+        right: rect.right,
+        bottom: rect.bottom,
+        width: rect.width,
+        height: rect.height,
+        x: rect.x,
+        y: rect.y
+      },
+      selector: selector,
+      text: text,
+      attributes: attributes,
+      url: window.location.href,
+      path: window.location.pathname,
+      timestamp: Date.now()
+    };
+    try {
+      window.parent.postMessage({
+        type: "iframe-element-hover",
+        data: elementInfo,
+        source: "iframe-highlight-injector"
+      }, "*");
+    } catch (error) {
+      console.warn("无法发送消息到父窗口:", error);
+    }
+  }
+
+  // 鼠标离开事件处理
+  function handleMouseOut(e) {
+    if (!highlightEnabled) return;
+    var relatedTarget = e.relatedTarget;
+
+    // 如果鼠标移动到高亮相关元素上，不隐藏高亮
+    if (relatedTarget && (relatedTarget === highlightBox || relatedTarget === tagLabel || relatedTarget === overlay || relatedTarget === selectedBox || relatedTarget === selectedLabel)) {
+      return;
+    }
+    highlightBox.style.display = "none";
+    tagLabel.style.display = "none";
+    try {
+      window.parent.postMessage({
+        type: "iframe-element-hover",
+        data: null,
+        source: "iframe-highlight-injector"
+      }, "*");
+    } catch (error) {
+      console.warn("无法发送消息到父窗口:", error);
+    }
+  }
+
+  // 点击事件处理
+  function handleClick(e) {
+    var target = e.target;
+    if (!target || target === overlay || target === highlightBox || target === tagLabel || target === selectedBox || target === selectedLabel) {
+      return;
+    }
+
+    // 避免处理 html 和 body 元素
+    if (target === document.documentElement || target === document.body) {
+      return;
+    }
+
+    // 检查是否是交互元素，这些元素需要保留默认行为
+    var isInteractiveElement = ['input', 'textarea', 'select', 'button', 'a'].includes(target.tagName.toLowerCase());
+
+    // 如果高亮功能启用，对于非交互元素阻止默认行为和事件传播
+    if (highlightEnabled) {
+      e.preventDefault();
+      e.stopPropagation();
+    }
+    var rect = target.getBoundingClientRect();
+    var selector = getElementSelector(target);
+    var text = getElementText(target);
+    var attributes = getElementAttributes(target);
+    console.log("Element clicked:", {
+      tagName: target.tagName,
+      selector: selector,
+      rect: rect
+    });
+
+    // 立即更新选中高亮
+    updateSelectedHighlight(target);
+
+    // 隐藏悬停高亮，因为现在是选中状态
+    highlightBox.style.display = "none";
+    tagLabel.style.display = "none";
+    var elementInfo = {
+      tagName: target.tagName.toLowerCase(),
+      rect: {
+        left: rect.left,
+        top: rect.top,
+        right: rect.right,
+        bottom: rect.bottom,
+        width: rect.width,
+        height: rect.height,
+        x: rect.x,
+        y: rect.y
+      },
+      selector: selector,
+      text: text,
+      attributes: attributes,
+      url: window.location.href,
+      path: window.location.pathname,
+      timestamp: Date.now()
+    };
+    try {
+      window.parent.postMessage({
+        type: "iframe-element-click",
+        data: elementInfo,
+        source: "iframe-highlight-injector"
+      }, "*");
+    } catch (error) {
+      console.warn("无法发送消息到父窗口:", error);
+    }
+  }
+
+  // 监听来自父窗口的消息
+  function handleParentMessage(event) {
+    console.log("Received message from parent:", event.data);
+    if (event.data.type === "iframe-highlight-toggle") {
+      var enabled = event.data.enabled;
+      console.log("Highlight toggle:", enabled);
+      if (enabled) {
+        enableHighlight();
+      } else {
+        disableHighlight();
+      }
+    } else if (event.data.type === "enable-iframe-highlight") {
+      console.log("Enable iframe highlight");
+      enableHighlight();
+    } else if (event.data.type === "disable-iframe-highlight") {
+      console.log("Disable iframe highlight");
+      disableHighlight();
+    } else if (event.data.type === "toggle-iframe-highlight") {
+      var _enabled = event.data.enabled !== undefined ? event.data.enabled : !highlightEnabled;
+      console.log("Toggle iframe highlight to:", _enabled);
+      if (_enabled) {
+        enableHighlight();
+      } else {
+        disableHighlight();
+      }
+    } else if (event.data.type === "update-selected-element") {
+      var selector = event.data.selector;
+      console.log("Update selected element with selector:", selector);
+      if (selector) {
+        try {
+          var element = document.querySelector(selector);
+          console.log("Found element by selector:", element);
+          updateSelectedHighlight(element);
+        } catch (error) {
+          console.warn("Failed to select element:", error);
+          updateSelectedHighlight(null);
+        }
+      } else {
+        updateSelectedHighlight(null);
+      }
+    } else if (event.data.type === "clear-selected-element") {
+      console.log("Clear selected element");
+      updateSelectedHighlight(null);
+    }
+  }
+
+  // 启用高亮功能
+  function enableHighlight() {
+    console.log("Enabling highlight");
+    document.addEventListener("mouseover", handleMouseOver, true);
+    document.addEventListener("mouseout", handleMouseOut, true);
+    document.addEventListener("click", handleClick, true);
+    highlightEnabled = true;
+    overlay.style.display = "block";
+  }
+
+  // 禁用高亮功能
+  function disableHighlight() {
+    console.log("Disabling highlight");
+    highlightEnabled = false;
+    // 保持事件监听器，但通过 highlightEnabled 变量控制行为
+    // 这样可以保留选中状态的显示
+    highlightBox.style.display = "none";
+    tagLabel.style.display = "none";
+    // 不隐藏 selectedBox 和 selectedLabel，保留选中状态
+  }
+
+  // 完全禁用高亮功能（移除所有监听器）
+  function fullyDisableHighlight() {
+    console.log("Fully disabling highlight");
+    highlightEnabled = false;
+    document.removeEventListener("mouseover", handleMouseOver, true);
+    document.removeEventListener("mouseout", handleMouseOut, true);
+    document.removeEventListener("click", handleClick, true);
+    overlay.style.display = "none";
+    highlightBox.style.display = "none";
+    tagLabel.style.display = "none";
+    selectedBox.style.display = "none";
+    selectedLabel.style.display = "none";
+  }
+
+  // 添加事件监听
+  enableHighlight();
+  window.addEventListener("message", handleParentMessage);
+
+  // 暴露全局函数供外部调用
+  window.__iframeHighlightControl = {
+    enable: enableHighlight,
+    disable: disableHighlight,
+    fullyDisable: fullyDisableHighlight,
+    isEnabled: function isEnabled() {
+      return highlightEnabled;
+    },
+    getSelectedElement: function getSelectedElement() {
+      return selectedElement;
+    },
+    updateSelected: updateSelectedHighlight,
+    // 通过消息发送开关控制
+    sendToggleMessage: function sendToggleMessage(enabled) {
+      window.parent.postMessage({
+        type: 'iframe-highlight-status',
+        enabled: enabled || highlightEnabled,
+        source: 'iframe-highlight-injector'
+      }, '*');
+    }
+  };
+
+  // 通知父窗口脚本已加载
+  try {
+    window.parent.postMessage({
+      type: "iframe-highlight-ready",
+      data: {
+        url: window.location.href,
+        userAgent: navigator.userAgent,
+        timestamp: Date.now()
+      },
+      source: "iframe-highlight-injector"
+    }, "*");
+  } catch (error) {
+    console.warn("无法发送就绪消息到父窗口:", error);
+  }
+
+  // 清理函数
+  window.__iframeHighlightCleanup = function () {
+    fullyDisableHighlight();
+    window.removeEventListener("message", handleParentMessage);
+    if (overlay.parentElement) {
+      overlay.parentElement.removeChild(overlay);
+    }
+    delete window.__iframeHighlightInitialized;
+    delete window.__iframeHighlightCleanup;
+  };
+})();
+
+</script>
+</body>
+</html>
